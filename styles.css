@@ -1,0 +1,532 @@
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:wght@400;500;700&display=swap');
+
+*, *::before, *::after { 
+    box-sizing: border-box; 
+    margin: 0; 
+    padding: 0; 
+}
+
+:root {
+    --critica: #9b0b06;
+    --alta: #fe0000eb;
+    --media: #ff7e1c;
+    --baja: #5cb85c;
+    --bg: #0D0D0D;
+    --bg2: #141414;
+    --bg3: #1C1C1C;
+    --border: rgba(255,255,255,0.08);
+    --text: #F0F0F0;
+    --text2: #A0A0A0;
+    --accent: #f1c40f;
+}
+
+body {
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* ── HEADER ─────────────────────────────────────────────────────────────── */
+.dashboard-header {
+    background-color: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 0.85rem 1.75rem;
+}
+
+.header-brand {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+}
+
+.header-logo-img {
+    height: 52px;
+    width: auto;
+    filter: brightness(1.1);
+    flex-shrink: 0;
+}
+
+.header-title h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.35rem;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    text-transform: uppercase;
+    background: linear-gradient(135deg, #fff 0%, #A0A0A0 100%);
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    line-height: 1.2;
+}
+
+.header-title p {
+    color: var(--text2);
+    font-size: 0.8rem;
+    margin-top: 0.2rem;
+}
+
+/* ── MAIN LAYOUT ─────────────────────────────────────────────────────────── */
+.dashboard-content {
+    flex: 1;
+    padding: 1.25rem;
+}
+
+.view-mapa-grid {
+    display: grid;
+    grid-template-columns: 1fr 420px;
+    gap: 1.25rem;
+    height: calc(100vh - 130px);
+}
+
+/* ── MAP ─────────────────────────────────────────────────────────────────── */
+.map-container-wrapper {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    position: relative;
+}
+
+#map-edomex {
+    width: 100%;
+    height: 100%;
+    background: #0d0d0d;
+}
+
+/* ── SIDEBAR ─────────────────────────────────────────────────────────────── */
+.sidebar-analysis {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    min-height: 0;
+}
+
+/* Tabs dentro del sidebar */
+.sidebar-tabs {
+    display: flex;
+    gap: 0;
+    border-bottom: 1px solid var(--border);
+    background: rgba(255,255,255,0.01);
+    flex-shrink: 0;
+}
+
+.sidebar-tab-btn {
+    flex: 1;
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: var(--text2);
+    font-family: 'Syne', sans-serif;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    padding: 0.75rem 0.4rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+.sidebar-tab-btn:hover {
+    color: var(--text);
+    background: rgba(255,255,255,0.02);
+}
+
+.sidebar-tab-btn.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+    background: rgba(241,196,15,0.04);
+}
+
+/* Panes del sidebar */
+.sidebar-tab-pane {
+    display: none;
+    flex: 1;
+    flex-direction: column;
+    overflow: hidden;
+    min-height: 0;
+}
+
+.sidebar-tab-pane.active {
+    display: flex;
+}
+
+/* Header interior de cada pane */
+.sidebar-header {
+    padding: 0.85rem 1rem;
+    border-bottom: 1px solid var(--border);
+    background: rgba(255,255,255,0.01);
+    flex-shrink: 0;
+}
+
+.sidebar-header p {
+    color: var(--text2);
+    font-size: 0.78rem;
+}
+
+/* ── REGION PILLS ────────────────────────────────────────────────────────── */
+.region-summary {
+    padding: 0.75rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    flex-shrink: 0;
+}
+
+.region-pill {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.06);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    background: var(--bg3);
+}
+
+.region-pill:hover {
+    border-color: rgba(255,255,255,0.18);
+    background: rgba(255,255,255,0.04);
+}
+
+.region-pill.active {
+    border-width: 1.5px;
+}
+
+.region-pill-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.region-pill-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    min-width: 0;
+}
+
+.region-pill-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.region-pill-meta {
+    font-size: 0.72rem;
+    color: var(--text2);
+}
+
+.region-pill-meta strong {
+    color: var(--accent);
+}
+
+/* ── ACORDEÓN ─────────────────────────────────────────────────────────────── */
+.acordeon-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0.75rem;
+    min-height: 0;
+}
+
+.acordeon-item {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 0.6rem;
+    overflow: hidden;
+    transition: border-color 0.2s ease;
+}
+
+.acordeon-item:hover {
+    border-color: rgba(255,255,255,0.15);
+}
+
+.acordeon-header {
+    width: 100%;
+    background: transparent;
+    border: none;
+    padding: 0.85rem 1rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    text-align: left;
+    cursor: pointer;
+    color: var(--text);
+}
+
+.acordeon-title-main {
+    font-size: 0.9rem;
+    font-weight: 700;
+}
+
+.acordeon-title-sub {
+    font-size: 0.72rem;
+    margin-top: 0.12rem;
+}
+
+.acordeon-badge {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 0.22rem 0.55rem;
+    border-radius: 4px;
+    min-width: 42px;
+    text-align: center;
+    flex-shrink: 0;
+}
+
+.acordeon-body {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.25s ease-out;
+    background: rgba(0,0,0,0.15);
+}
+
+.acordeon-content {
+    padding: 0.9rem 1rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.82rem;
+    line-height: 1.45;
+    color: #E0E0E0;
+}
+
+/* ── TABLA DE INDICADORES ─────────────────────────────────────────────────── */
+#sidebar-matriz {
+    overflow: hidden;
+}
+
+#sidebar-matriz .sidebar-header {
+    padding: 0.75rem;
+}
+
+.search-box-wrapper {
+    position: relative;
+    width: 100%;
+}
+
+.search-box-wrapper input {
+    width: 100%;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    padding: 0.55rem 0.9rem 0.55rem 2rem;
+    border-radius: 6px;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 0.82rem;
+    outline: none;
+    transition: border-color 0.2s ease;
+}
+
+.search-box-wrapper input:focus {
+    border-color: var(--accent);
+}
+
+.search-box-wrapper::before {
+    content: "🔍";
+    position: absolute;
+    left: 0.65rem;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 0.8rem;
+    opacity: 0.5;
+}
+
+.table-scroll-container {
+    flex: 1;
+    overflow: auto;
+    min-height: 0;
+}
+
+.custom-dashboard-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 0.8rem;
+}
+
+.custom-dashboard-table th {
+    background: var(--bg3);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    text-transform: uppercase;
+    font-size: 0.68rem;
+    letter-spacing: 0.5px;
+    padding: 0.75rem 0.65rem;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.custom-dashboard-table td {
+    padding: 0.75rem 0.65rem;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+    line-height: 1.4;
+}
+
+.custom-dashboard-table tr:hover td {
+    background: rgba(255,255,255,0.015);
+}
+
+/* ── VECTORES EMOCIONALES ─────────────────────────────────────────────────── */
+.emociones-lista {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-height: 0;
+}
+
+.emocion-card {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.1rem;
+}
+
+.emocion-header {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    margin-bottom: 0.75rem;
+}
+
+.emocion-icon {
+    font-size: 1.3rem;
+}
+
+.emocion-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.emocion-quote {
+    font-style: italic;
+    color: var(--accent);
+    font-size: 0.82rem;
+    margin-bottom: 0.75rem;
+    padding-left: 0.5rem;
+    border-left: 2px solid var(--accent);
+}
+
+.emocion-list {
+    list-style-type: none;
+    padding-left: 1em;
+    font-size: 0.8rem;
+    color: var(--text2);
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.emocion-list li::before {
+    content: "•";
+    color: var(--accent);
+    font-weight: bold;
+    display: inline-block;
+    width: 1em;
+    margin-left: -1em;
+}
+
+/* ── FOOTER ─────────────────────────────────────────────────────────────── */
+.dashboard-footer {
+    background-color: var(--bg2);
+    border-top: 1px solid var(--border);
+    padding: 0.85rem 2rem;
+    margin-top: auto;
+}
+
+.footer-contact-info {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    font-size: 0.72rem;
+    color: var(--text2);
+    flex-wrap: wrap;
+}
+
+.footer-contact-info strong {
+    color: var(--text);
+}
+
+/* ── TOOLTIPS LEAFLET ─────────────────────────────────────────────────────── */
+.custom-tooltip {
+    background: rgba(13,13,13,0.95) !important;
+    border: 1px solid var(--border) !important;
+    color: #fff !important;
+    border-radius: 6px !important;
+    padding: 7px 11px !important;
+    font-family: 'DM Sans', sans-serif !important;
+    font-size: 0.78rem !important;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.5) !important;
+}
+
+/* ── LEYENDA FLOTANTE DEL MAPA ─────────────────────────────────────────────── */
+.info.legend {
+    background: rgba(15,15,15,0.95);
+    padding: 10px 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.78rem;
+    color: #F0F0F0;
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 8px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.6);
+    line-height: 1.5;
+}
+
+.info.legend h4 {
+    margin: 0 0 7px 0;
+    font-family: 'Syne', sans-serif;
+    font-size: 0.82rem;
+    color: #f1c40f;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    margin-bottom: 5px;
+    transition: opacity 0.15s;
+}
+
+.legend-item:hover {
+    opacity: 0.75;
+}
+
+.legend-color {
+    width: 11px;
+    height: 11px;
+    border-radius: 2px;
+    margin-right: 7px;
+    display: inline-block;
+    flex-shrink: 0;
+}
+
+/* ── SCROLLBAR STYLING ─────────────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.22); }
