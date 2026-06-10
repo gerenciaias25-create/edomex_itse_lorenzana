@@ -22,60 +22,51 @@
 
   <main class="dashboard-content">
     
-    <!-- Vista única: mapa + sidebar con tabs internos -->
     <div class="view-mapa-grid">
-      <!-- Mapa -->
+      
       <div class="map-container-wrapper">
         <div id="map-edomex"></div>
       </div>
 
-      <!-- Sidebar con tabs propios -->
       <div class="sidebar-analysis">
+        
         <nav class="sidebar-tabs">
           <button class="sidebar-tab-btn active" onclick="switchSidebarTab('focos', this)">Focos de Tensión</button>
-          <button class="sidebar-tab-btn" onclick="switchSidebarTab('matriz', this)">Matriz</button>
+          <button class="sidebar-tab-btn" onclick="switchSidebarTab('tablas', this)">Matriz de Datos</button>
           <button class="sidebar-tab-btn" onclick="switchSidebarTab('emociones', this)">Vectores Emocionales</button>
         </nav>
 
-        <!-- Tab: Focos de Tensión -->
-        <div id="sidebar-focos" class="sidebar-tab-pane active">
-          <div class="sidebar-header">
-            <p>Selecciona una región o municipio en el mapa</p>
+        <div class="sidebar-panes-container">
+          
+          <div id="sidebar-focos" class="sidebar-tab-pane active">
+            <div id="region-summary-container"></div>
+            <div class="acordeon-scroll-pane" id="acordeon-municipios"></div>
           </div>
 
-          <!-- Resumen de Regiones -->
-          <div class="region-summary" id="region-summary"></div>
-
-          <!-- Acordeón de Municipios -->
-          <div class="acordeon-scroll" id="acordeon-municipios"></div>
-        </div>
-
-        <!-- Tab: Matriz de Indicadores -->
-        <div id="sidebar-matriz" class="sidebar-tab-pane">
-          <div class="sidebar-header">
-            <div class="search-box-wrapper">
-              <input type="text" id="municipio-search" onkeyup="filtrarTablas()" placeholder="Filtrar por municipio...">
+          <div id="sidebar-tablas" class="sidebar-tab-pane">
+            <div class="search-box-container">
+              <input type="text" id="municipio-search" onkeyup="filtrarTablas()" placeholder="Buscar municipio activo...">
+            </div>
+            <div class="tabla-scroll-pane">
+              <table class="custom-mini-table">
+                <thead>
+                  <tr>
+                    <th>Municipio / Macroregión</th>
+                    <th style="text-align:center; width:60px;">ITM</th>
+                    <th>Inseguridad</th>
+                    <th>Recursos</th>
+                    <th>Gobernabilidad</th>
+                  </tr>
+                </thead>
+                <tbody id="table-body-itm"></tbody>
+              </table>
             </div>
           </div>
-          <div class="table-scroll-container">
-            <table class="custom-dashboard-table">
-              <thead>
-                <tr>
-                  <th>Municipio</th>
-                  <th style="text-align:center; width:60px;">ITM</th>
-                  <th>Inseguridad</th>
-                  <th>Recursos</th>
-                  <th>Gobernabilidad</th>
-                </tr>
-              </thead>
-              <tbody id="table-body-itm"></tbody>
-            </table>
-          </div>
-        </div>
 
-        <!-- Tab: Vectores Emocionales -->
-        <div id="sidebar-emociones" class="sidebar-tab-pane">
-          <div class="emociones-lista" id="container-emociones"></div>
+          <div id="sidebar-emociones" class="sidebar-tab-pane">
+            <div class="emociones-lista" id="container-emociones"></div>
+          </div>
+
         </div>
       </div>
     </div>
@@ -98,11 +89,24 @@
 
   <script>
     function switchSidebarTab(tabId, btn) {
+      // Ocultar todos los paneles e inactivar todos los botones
       document.querySelectorAll('.sidebar-tab-pane').forEach(p => p.classList.remove('active'));
       document.querySelectorAll('.sidebar-tab-btn').forEach(b => b.classList.remove('active'));
-      document.getElementById('sidebar-' + tabId).classList.add('active');
-      btn.classList.add('active');
+      
+      // Activar el panel y botón seleccionado
+      const targetPane = document.getElementById('sidebar-' + tabId);
+      if (targetPane) targetPane.classList.add('active');
+      if (btn) btn.classList.add('active');
     }
+
+    // ARREGLO EXCLUSIVO DE REDIBUJADO MOVIL Y ESCRITORIO AUTOMÁTICO
+    window.addEventListener('DOMContentLoaded', () => {
+      setTimeout(() => {
+        if (window.mapEdomex) {
+            window.mapEdomex.invalidateSize();
+        }
+      }, 350); // Tiempo de espera sutil para asegurar que el navegador procese el CSS responsivo
+    });
   </script>
 </body>
 </html>
