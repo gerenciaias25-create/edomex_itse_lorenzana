@@ -10,332 +10,218 @@ L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
 }).addTo(mapEdomex);
 
 // =========================================================================
-// 2. LAS 5 REGIONES MACRO Y SUS COLORES
+// 2. LAS 6 REGIONES Y SUS COLORES CORPORATIVOS
 // =========================================================================
 const coloresRegiones = {
-    "Región Valle de México":    "#c0392b",
-    "Región Valle de Toluca":    "#d35400",
-    "Región Norte":              "#27ae60",
-    "Región Sur":                "#2980b9",
-    "Región Poniente / Noroeste":"#8e44ad"
+    "Volcanes":        "#7fe3f0", // Cian / Celeste
+    "Oriente":         "#e67e22", // Naranja
+    "Valle de México": "#2e86de", // Azul
+    "Sur":             "#f9e79f", // Crema / Amarillo suave
+    "Norte":           "#c39bd3", // Morado / Lila
+    "Valle de Toluca": "#27ae60"  // Verde
+};
+
+// Helper para limpiar texto drásticamente (evita fallos por acentos o espacios)
+function normalizarTexto(txt) {
+    if (!txt) return "";
+    return txt.toString()
+              .normalize("NFD")
+              .replace(/[\u0300-\u036f]/g, "")
+              .toUpperCase()
+              .trim();
+}
+
+// =========================================================================
+// 3. DICCIONARIO DIRECTO DE PALABRAS CLAVE (Mapeo estricto y absoluto)
+// =========================================================================
+const mapaPalabrasClave = {
+    // 🩵 VOLCANES
+    "CHALCO": "Volcanes", "TLALMANALCO": "Volcanes", "AMECAMECA": "Volcanes", 
+    "ATLAUTLA": "Volcanes", "ECATZINGO": "Volcanes", "TEPETLIXPA": "Volcanes", 
+    "OZUMBA": "Volcanes", "AYAPANGO": "Volcanes", "JUCHITEPEC": "Volcanes", 
+    "TENANGO DEL AIRE": "Volcanes", "COCOTITLAN": "Volcanes", "TEMAMATLA": "Volcanes",
+
+    // 🟠 ORIENTE
+    "COYOTEPEC": "Oriente", "TEOLOYUCAN": "Oriente", "ZUMPANGO": "Oriente", 
+    "MELCHOR OCAMPO": "Oriente", "JALTENCO": "Oriente", "NEXTLALPAN": "Oriente", 
+    "TECAMAC": "Oriente", "ACOLMAN": "Oriente", "TEZOYUCA": "Oriente", 
+    "ATENCO": "Oriente", "NEZAHUALCOYOTL": "Oriente", "LA PAZ": "Oriente", 
+    "CHIMALHUACAN": "Oriente", "CHICOLOAPAN": "Oriente", "IXTAPALUCA": "Oriente", 
+    "TEXCOCO": "Oriente", "TEPETLAOXTOC": "Oriente", "OTUMBA": "Oriente", 
+    "CHIAUTLA": "Oriente", "CHICONCUAC": "Oriente", "AXAPUSCO": "Oriente", 
+    "NOPALTEPEC": "Oriente", "TEMASCALAPA": "Oriente", "TEOTIHUACAN": "Oriente", 
+    "HUEYPOXTLA": "Oriente", "TEQUIXQUIAC": "Oriente", "APAXCO": "Oriente","SAN MARTIN DE LAS PIRAMIDES": "Oriente","PAPALOTLA": "Oriente",
+
+    // 🔵 VALLE DE MÉXICO
+    "HUIXQUILUCAN": "Valle de México", "NAUCALPAN": "Valle de México", 
+    "ATIZAPAN DE ZARAGOZA": "Valle de México", "CUAUTITLAN IZCALLI": "Valle de México", 
+    "CUAUTITLAN": "Valle de México", "TULTITLAN": "Valle de México", 
+    "TULTEPEC": "Valle de México", "COACALCO": "Valle de México", 
+    "ECATEPEC": "Valle de México", "TLALNEPANTLA": "Valle de México",
+
+    // 🟡 SUR
+    "OTZOLOAPAN": "Sur", "ALMOLOYA DE ALQUISIRAS": "Sur", "CALIMAYA": "Sur", 
+    "SAN ANTONIO LA ISLA": "Sur", "RAYON": "Sur", "ALMOLOYA DEL RIO": "Sur", 
+    "SANTA CRUZ ATIZAPAN": "Sur", "ATIZAPAN": "Sur", "TEXCALYACAC": "Sur", "ZACAZONAPAN": "Sur", 
+    "TEJUPILCO": "Sur", "AMATEPEC": "Sur", "TLATLAYA": "Sur", 
+    "SULTEPEC": "Sur", "ZACUALPAN": "Sur", "TEXCALTITLAN": "Sur", 
+    "SAN SIMON DE GUERRERO": "Sur", "TEMASCALTEPEC": "Sur", "TENANGO DEL VALLE": "Sur", 
+    "JOQUICINGO": "Sur", "TENANCINGO": "Sur", "MALINALCO": "Sur", 
+    "ZUMPAHUACAN": "Sur", "TONATICO": "Sur", "IXTAPAN DE LA SAL": "Sur", 
+    "COATEPEC HARINAS": "Sur", "VILLA GUERRERO": "Sur", "OCUILAN": "Sur",
+
+    // 🟣 NORTE
+    "POLOTITLAN": "Norte", "HUEHUETOCA": "Norte", "TEPOTZOTLAN": "Norte", 
+    "NICOLAS ROMERO": "Norte", "ISIDRO FABELA": "Norte", "JILOTZINGO": "Norte", 
+    "OTZOLOTEPEC": "Norte", "TEMOAYA": "Norte", "ACULCO": "Norte", 
+    "ACAMBAY": "Norte", "TEMASCALCINGO": "Norte", "EL ORO": "Norte", 
+    "SAN FELIPE DEL PROGRESO": "Norte", "IXTLAHUACA": "Norte", "VILLA DEL CARBON": "Norte", 
+    "MORELOS": "Norte", "JIQUIPILCO": "Norte", "JOCOTITLAN": "Norte", 
+    "ATLACOMULCO": "Norte", "TIMILPAN": "Norte", "JILOTEPEC": "Norte", 
+    "CHAPA DE MOTA": "Norte", "SOYANIQUILPAN": "Norte",
+
+    // 🟢 VALLE DE TOLUCA
+    "ALMOLOYA DE JUAREZ": "Valle de Toluca", "ZINACANTEPEC": "Valle de Toluca", 
+    "IXTAPAN DEL ORO": "Valle de Toluca", "SANTO TOMAS": "Valle de Toluca", 
+    "VALLE DE BRAVO": "Valle de Toluca", "XALATLACO": "Valle de Toluca", "JALATLACO": "Valle de Toluca",
+    "SAN MATEO ATENCO": "Valle de Toluca", "CHAPULTEPEC": "Valle de Toluca", 
+    "CAPULHUAC": "Valle de Toluca", "MEXICALTZINGO": "Valle de Toluca", "VILLA VICTORIA": "Valle de Toluca", 
+    "TOLUCA": "Valle de Toluca", "LERMA": "Valle de Toluca", 
+    "XONACATLAN": "Valle de Toluca", "OCOYOACAC": "Valle de Toluca", 
+    "TIANGUISTENCO": "Valle de Toluca", "METEPEC": "Valle de Toluca", 
+    "AMANALCO": "Valle de Toluca", "DONATO GUERRA": "Valle de Toluca", 
+    "VILLA DE ALLENDE": "Valle de Toluca"
 };
 
 // =========================================================================
-// 3. MAPEO DE CÓDIGOS INEGI (15XXX) A REGIONES
-// Los d_codigo del GeoJSON tienen los primeros 3 dígitos = 499 + num_municipio
-// Municipio 1 → d_codigo prefix 500, municipio 33 → prefix 532, etc.
-// =========================================================================
-
-// Mapeo completo: código municipio → región
-// Fuente: COESPO / Secretaría de Desarrollo Económico del Estado de México
-const regionPorCodigoMunicipio = {
-    // ── REGIÓN NORTE ─────────────────────────────────────────────────────
-    // Acambay(1), Aculco(2), Atlacomulco(14), Chapa de Mota(22), El Oro(32),
-    // Ixtlahuaca(38), Jilotepec(36), Jiquipilco(37), Morelos(51),
-    // Polotitlán(63), San Felipe del Progreso(72), Soyaniquilpan(87),
-    // Temascalcingo(89), Timilpan(102), Villa del Carbón(110), Jocotitlán(39)
-    1:"Región Norte",2:"Región Norte",14:"Región Norte",22:"Región Norte",
-    32:"Región Norte",38:"Región Norte",36:"Región Norte",37:"Región Norte",
-    41:"Región Norte",51:"Región Norte",63:"Región Norte",72:"Región Norte",
-    89:"Región Norte",91:"Región Norte",102:"Región Norte",110:"Región Norte",
-
-    // ── REGIÓN PONIENTE / NOROESTE ────────────────────────────────────────
-    // Huixquilucan(37→actual 37 es Jilotepec; Huixquilucan=37?), 
-    // Naucalpan(57), Tlalnepantla(92), Tultitlán(109), Cuautitlán(29),
-    // Cuautitlán Izcalli(121), Nicolás Romero(60), Isidro Fabela(35),
-    // Jilotzingo(35), Lerma(47), Ocoyoacac(62), Valle de Bravo(111),
-    // Almoloya del Río(5), Capulhuac(21), Xalatlaco(116), Zinacantepec(118),
-    // Otzoloapan(64), Zacualpan(115), Temascaltepec(90), San Simón de Guerrero(80)
-    57:"Región Poniente / Noroeste", 92:"Región Poniente / Noroeste",
-    109:"Región Poniente / Noroeste", 29:"Región Poniente / Noroeste",
-    121:"Región Poniente / Noroeste", 60:"Región Poniente / Noroeste",
-    35:"Región Poniente / Noroeste", 34:"Región Poniente / Noroeste",
-    111:"Región Poniente / Noroeste", 21:"Región Poniente / Noroeste",
-    116:"Región Poniente / Noroeste",
-
-    // ── REGIÓN VALLE DE MÉXICO ────────────────────────────────────────────
-    // Ecatepec(33), Nezahualcóyotl(58), Chimalhuacán(25), Chalco(23),
-    // Ixtapaluca(39→ya asignado Norte; ixtapaluca=39? No: Ixtapaluca=39 oriente)
-    // Revisión: Ixtapaluca INEGI = 039 → prefix 538 → municipio 39
-    // La Paz(70), Texcoco(99), Atenco(11), Chicoloapan(27), Chiconcuac(28),
-    // Coacalco(30), Tultitlán(109→ya poniente; revisión: Tultitlán val.mex),
-    // Acolman(3), Amecameca(9), Atlautla(13), Ayapango(15), Cocotitlán(31),
-    // Ecatzingo(34→ya asignado poniente; revisión), Juchitepec(40),
-    // Nextlalpan(59), Ozumba(66), Papalotla(67), San Martín de las Pirámides(73),
-    // Tecámac(84), Temamatla(88), Tenango del Aire(93),
-    // Teoloyucan(96), Teotihuacán(97), Tepetlaoxtoc(100),
-    // Tepetlixpa(101), Texcalyacac(98→Texcalyacac val toluca?),
-    // Tlalmanalco(104), Valle de Chalco Solidaridad(120),
-    // San Vicente Chicoloapan(27)
-    33:"Región Valle de México", 58:"Región Valle de México",
-    25:"Región Valle de México", 23:"Región Valle de México",
-    70:"Región Valle de México", 99:"Región Valle de México",
-    11:"Región Valle de México", 27:"Región Valle de México",
-    28:"Región Valle de México", 30:"Región Valle de México",
-    3:"Región Valle de México",  9:"Región Valle de México",
-    13:"Región Valle de México", 15:"Región Valle de México",
-    31:"Región Valle de México", 40:"Región Valle de México",
-    59:"Región Valle de México", 66:"Región Valle de México",
-    67:"Región Valle de México", 73:"Región Valle de México",
-    84:"Región Valle de México", 88:"Región Valle de México",
-    93:"Región Valle de México", 96:"Región Valle de México",
-    97:"Región Valle de México", 100:"Región Valle de México",
-    101:"Región Valle de México", 104:"Región Valle de México",
-    120:"Región Valle de México", 39:"Región Valle de México",
-
-    // ── REGIÓN VALLE DE TOLUCA ───────────────────────────────────────────
-    // Toluca(106), Metepec(54), Almoloya de Juárez(4), Almoloya del Río(5→ya pon.),
-    // Atizapán(12), Calimaya(19), Chapultepec(24), Lerma(47),
-    // Mexicaltzingo(53), Ocoyoacac(62), Otzolotepec(64→pon?),
-    // Rayón(68), San Antonio la Isla(69), San Mateo Atenco(76),
-    // Temoaya(90→? ya norte Temascalcingo), Tenango del Valle(94),
-    // Texcalyacac(98), Tianguistenco(103), Toluca(106),
-    // Xonacatlán(117), Zinacantepec(118→ya pon.), Ocuilan(61→sur)
-    106:"Región Valle de Toluca", 54:"Región Valle de Toluca",
-    4:"Región Valle de Toluca",   12:"Región Valle de Toluca",
-    19:"Región Valle de Toluca",  24:"Región Valle de Toluca",
-    47:"Región Valle de Toluca",  53:"Región Valle de Toluca",
-    62:"Región Valle de Toluca",  68:"Región Valle de Toluca",
-    69:"Región Valle de Toluca",  76:"Región Valle de Toluca",
-    90:"Región Valle de Toluca",  94:"Región Valle de Toluca",
-    98:"Región Valle de Toluca",  103:"Región Valle de Toluca",
-    117:"Región Valle de Toluca", 118:"Región Valle de Toluca",
-    5:"Región Valle de Toluca",
-
-    // ── REGIÓN SUR ────────────────────────────────────────────────────────
-    // Amatepec(8), Coatepec Harinas(30→ya val.mex; coatepec=30?; Coatepec Harinas=30?
-    // INEGI: Coatepec Harinas=028? No, Chalco=023, Chimalhuacán=025...
-    // Amatepec(8), Luvianos(122), Ocuilan(61), Sultepec(87→norte?),
-    // Tejupilco(85), Temascaltepec(86), Texcaltitlán(99→ya val.mex),
-    // Tlatlaya(105), Valle de Bravo(111→ya pon.), Zacazonapan(114),
-    // Zacualpan(115→ya pon.), Tonatico(107→sur), Ixtapan de la Sal(42),
-    // Malinalco(50), Joquicingo(38→ya norte?),
-    // Coatepec Harinas(26), Villa Guerrero(112)
-    8:"Región Sur",  61:"Región Sur",   85:"Región Sur",
-    86:"Región Sur", 105:"Región Sur",  114:"Región Sur",
-    107:"Región Sur",42:"Región Sur",   50:"Región Sur",
-    26:"Región Sur", 112:"Región Sur",  122:"Región Sur",
-    87:"Región Sur", 64:"Región Sur",   115:"Región Sur",
-    80:"Región Sur", 44:"Región Sur",   45:"Región Sur",
-    48:"Región Sur"
-};
-
-// =========================================================================
-// 4. MUNICIPIOS CON NOMBRE Y CÓDIGO POR REGIÓN (Para listar en sidebar)
+// 4. ESTRUCTURA DE COMPOSICIÓN DE MUNICIPIOS POR REGIÓN (Para Sidebar)
 // =========================================================================
 const municipiosPorRegion = {
-    "Región Valle de México": [
-        {cod:33,nom:"Ecatepec de Morelos"}, {cod:58,nom:"Nezahualcóyotl"},
-        {cod:25,nom:"Chimalhuacán"},        {cod:23,nom:"Chalco"},
-        {cod:39,nom:"Ixtapaluca"},          {cod:70,nom:"La Paz"},
-        {cod:99,nom:"Texcoco"},             {cod:11,nom:"Atenco"},
-        {cod:27,nom:"Chicoloapan"},         {cod:28,nom:"Chiconcuac"},
-        {cod:30,nom:"Coacalco de Berriozábal"}, {cod:3,nom:"Acolman"},
-        {cod:9,nom:"Amecameca"},            {cod:13,nom:"Atlautla"},
-        {cod:15,nom:"Ayapango"},            {cod:31,nom:"Cocotitlán"},
-        {cod:40,nom:"Juchitepec"},          {cod:59,nom:"Nextlalpan"},
-        {cod:66,nom:"Ozumba"},              {cod:67,nom:"Papalotla"},
-        {cod:73,nom:"San Martín de las Pirámides"},{cod:84,nom:"Tecámac"},
-        {cod:88,nom:"Temamatla"},           {cod:93,nom:"Tenango del Aire"},
-        {cod:96,nom:"Teoloyucan"},          {cod:97,nom:"Teotihuacán"},
-        {cod:100,nom:"Tepetlaoxtoc"},       {cod:101,nom:"Tepetlixpa"},
-        {cod:104,nom:"Tlalmanalco"},        {cod:120,nom:"Valle de Chalco Solidaridad"}
+    "Volcanes": [
+        {nom:"Chalco"}, {nom:"Tlalmanalco"}, {nom:"Amecameca"}, {nom:"Atlautla"},
+        {nom:"Ecatzingo"}, {nom:"Tepetlixpa"}, {nom:"Ozumba"}, {nom:"Ayapango"},
+        {nom:"Juchitepec"}, {nom:"Tenango del Aire"}, {nom:"Cocotitlán"}, {nom:"Temamatla"}
     ],
-    "Región Valle de Toluca": [
-        {cod:106,nom:"Toluca"},             {cod:54,nom:"Metepec"},
-        {cod:4,nom:"Almoloya de Juárez"},   {cod:5,nom:"Almoloya del Río"},
-        {cod:12,nom:"Atizapán"},            {cod:19,nom:"Calimaya"},
-        {cod:24,nom:"Chapultepec"},         {cod:47,nom:"Lerma"},
-        {cod:53,nom:"Mexicaltzingo"},       {cod:62,nom:"Ocoyoacac"},
-        {cod:68,nom:"Rayón"},               {cod:69,nom:"San Antonio la Isla"},
-        {cod:76,nom:"San Mateo Atenco"},    {cod:90,nom:"Temoaya"},
-        {cod:94,nom:"Tenango del Valle"},   {cod:98,nom:"Texcalyacac"},
-        {cod:103,nom:"Tianguistenco"},      {cod:117,nom:"Xonacatlán"},
-        {cod:118,nom:"Zinacantepec"}
+    "Oriente": [
+        {nom:"Coyotepec"}, {nom:"Teoloyucán"}, {nom:"Zumpango"}, {nom:"Melchor Ocampo"},
+        {nom:"Jaltenco"}, {nom:"Nextlalpan"}, {nom:"Tecámac"}, {nom:"Acolman"},
+        {nom:"Tezoyuca"}, {nom:"Atenco"}, {nom:"Nezahualcóyotl"}, {nom:"La Paz"},
+        {nom:"Chimalhuacán"}, {nom:"Chicoloapan"}, {nom:"Ixtapaluca"}, {nom:"Texcoco"},
+        {nom:"Tepetlaoxtoc"}, {nom:"Otumba"}, {nom:"Chiautla"}, {nom:"Chiconcuac"},
+        {nom:"Axapusco"}, {nom:"Nopaltepec"}, {nom:"Temascalapa"}, {nom:"Teotihuacán"},
+        {nom:"Hueypoxtla"}, {nom:"Tequixquiac"}, {nom:"Apaxco"}, {nom:"San Martin de las Piramides"}, {nom:"Papalotla"}
     ],
-    "Región Norte": [
-        {cod:1,nom:"Acambay"},              {cod:2,nom:"Aculco"},
-        {cod:14,nom:"Atlacomulco"},         {cod:22,nom:"Chapa de Mota"},
-        {cod:32,nom:"El Oro"},              {cod:38,nom:"Ixtlahuaca"},
-        {cod:36,nom:"Jilotepec"},           {cod:37,nom:"Jiquipilco"},
-        {cod:41,nom:"Jocotitlán"},          {cod:51,nom:"Morelos"},
-        {cod:63,nom:"Polotitlán"},          {cod:72,nom:"San Felipe del Progreso"},
-        {cod:89,nom:"Temascalcingo"},       {cod:91,nom:"Soyaniquilpan de Juárez"},
-        {cod:102,nom:"Timilpan"},           {cod:110,nom:"Villa del Carbón"}
+    "Valle de México": [
+        {nom:"Huixquilucan"}, {nom:"Naucalpan de Juárez"}, {nom:"Atizapán de Zaragoza"},
+        {nom:"Cuautitlán Izcalli"}, {nom:"Cuautitlán"}, {nom:"Tultitlán"},
+        {nom:"Tultepec"}, {nom:"Coacalco de Berriozábal"}, {nom:"Ecatepec de Morelos"},
+        {nom:"Tlalnepantla de Baz"}
     ],
-    "Región Sur": [
-        {cod:8,nom:"Amatepec"},             {cod:26,nom:"Coatepec Harinas"},
-        {cod:42,nom:"Ixtapan de la Sal"},   {cod:44,nom:"Joquicingo"},
-        {cod:45,nom:"Juárez"},              {cod:48,nom:"Malinalco"},
-        {cod:50,nom:"Ocuilan"},             // {cod:61 Ocuilan ya listado}
-        {cod:61,nom:"Ocuilan"},             {cod:64,nom:"Otzoloapan"},
-        {cod:80,nom:"San Simón de Guerrero"},{cod:85,nom:"Tejupilco"},
-        {cod:86,nom:"Temascaltepec"},       {cod:87,nom:"Sultepec"},
-        {cod:105,nom:"Tlatlaya"},           {cod:107,nom:"Tonatico"},
-        {cod:112,nom:"Villa Guerrero"},     {cod:114,nom:"Zacazonapan"},
-        {cod:115,nom:"Zacualpan"},          {cod:122,nom:"Luvianos"}
+    "Sur": [
+        {nom:"Otzoloapan"}, {nom:"Almoloya de Alquisiras"}, {nom:"Calimaya"},
+        {nom:"San Antonio la Isla"}, {nom:"Rayón"}, {nom:"Almoloya del Río"},
+        {nom:"Atizapán"}, {nom:"Texcalyacac"}, {nom:"Zacazonapan"}, {nom:"Tejupilco"},
+        {nom:"Amatepec"}, {nom:"Tlatlaya"}, {nom:"Sultepec"}, {nom:"Zacualpan"},
+        {nom:"Texcaltitlán"}, {nom:"San Simón de Guerrero"}, {nom:"Temascaltepec"},
+        {nom:"Tenango del Valle"}, {nom:"Joquicingo"}, {nom:"Tenancingo"},
+        {nom:"Malinalco"}, {nom:"Zumpahuacán"}, {nom:"Tonatico"}, {nom:"Ixtapan de la Sal"},
+        {nom:"Coatepec Harinas"}, {nom:"Villa Guerrero"}, {nom:"Ocuilan"}
     ],
-    "Región Poniente / Noroeste": [
-        {cod:57,nom:"Naucalpan de Juárez"}, {cod:92,nom:"Tlalnepantla de Baz"},
-        {cod:109,nom:"Tultitlán"},          {cod:29,nom:"Cuautitlán"},
-        {cod:121,nom:"Cuautitlán Izcalli"}, {cod:60,nom:"Nicolás Romero"},
-        {cod:35,nom:"Isidro Fabela"},       {cod:34,nom:"Huixquilucan"},
-        {cod:111,nom:"Valle de Bravo"},     {cod:21,nom:"Capulhuac"},
-        {cod:116,nom:"Xalatlaco"}
+    "Norte": [
+        {nom:"Polotitlán"}, {nom:"Huehuetoca"}, {nom:"Tepotzotlán"}, {nom:"Nicolás Romero"},
+        {nom:"Isidro Fabela"}, {nom:"Jilotzingo"}, {nom:"Otzolotepec"}, {nom:"Temoaya"},
+        {nom:"Aculco"}, {nom:"Acambay"}, {nom:"Temascalcingo"}, {nom:"El Oro"},
+        {nom:"San Felipe del Progreso"}, {nom:"Ixtlahuaca"}, {nom:"Villa del Carbón"},
+        {nom:"Morelos"}, {nom:"Jiquipilco"}, {nom:"Jocotitlán"}, {nom:"Atlacomulco"},
+        {nom:"Timilpan"}, {nom:"Jilotepec"}, {nom:"Chapa de Mota"}, {nom:"Soyaniquilpan de Juárez"}
+    ],
+    "Valle de Toluca": [
+        {nom:"Almoloya de Juárez"}, {nom:"Zinacantepec"}, {nom:"Ixtapan del Oro"},
+        {nom:"Santo Tomás"}, {nom:"Valle de Bravo"}, {nom:"Xalatlaco"},
+        {nom:"San Mateo Atenco"}, {nom:"Chapultepec"}, {nom:"Mexicaltzingo"},
+        {nom:"Villa Victoria"}, {nom:"Toluca"}, {nom:"Lerma"}, {nom:"Xonacatlán"},
+        {nom:"Ocoyoacac"}, {nom:"Tianguistenco"}, {nom:"Metepec"}, {nom:"Amanalco"},
+        {nom:"Donato Guerra"}, {nom:"Villa de Allende"}
     ]
 };
 
 // =========================================================================
-// 5. DATASET ESTRATÉGICO MUNICIPAL
+// 5. EXTRACCIÓN Y SELECCIÓN INTELIGENTE DE REGIONES (Estricto Anticonflictos)
 // =========================================================================
-const datasetEdomex = {
-  "Ecatepec de Morelos": {
-    itm: 83.4, nivel: "Crítica",
-    violencia: "Nivel de inseguridad crítico en transporte público, extorsión comercial y robo con violencia cotidiana extrema.",
-    conflictos: "Crisis hídrica severa recurrente con manifestaciones sociales frecuentes y cortes intermitentes de red.",
-    gobernabilidad: "Presión político-institucional severa debido a alta densidad urbana y demandas insatisfechas de servicios básicos."
-  },
-  "Naucalpan de Juárez": {
-    itm: 79.1, nivel: "Crítica",
-    violencia: "Foco rojo en zonas industriales y residenciales colindantes; alta percepción de impunidad delictiva urbana.",
-    conflictos: "Tensiones vecinales y corporativas por desarrollo inmobiliario desmedido y abasto irregular de agua potable.",
-    gobernabilidad: "Escándalos administrativos locales recurrentes y alta fricción institucional entre sociedad y alcaldía."
-  },
-  "Toluca": {
-    itm: 74.8, nivel: "Alta",
-    violencia: "Incidencia creciente de robos en el centro histórico, robo de vehículos y asaltos en la periferia de la capital.",
-    conflictos: "Movilizaciones de comerciantes ambulantes, protestas de transportistas y gremios por reordenamiento urbano.",
-    gobernabilidad: "Foco de atención por centralizar los poderes del estado; alta demanda de estabilidad de la burocracia local."
-  },
-  "Nezahualcóyotl": {
-    itm: 71.2, nivel: "Alta",
-    violencia: "Violencia de género y violencia intrafamiliar persistentes; incidencia delictiva controlada pero en niveles altos.",
-    conflictos: "Conflictos sectoriales por recolección de residuos sólidos, abasto de agua y mantenimiento de red hidráulica.",
-    gobernabilidad: "Estructura vecinal altamente organizada que ejerce presión constante sobre las decisiones de gobierno local."
-  },
-  "Chimalhuacán": {
-    itm: 70.5, nivel: "Alta",
-    violencia: "Foco rojo por Alerta de Violencia de Género; alta vulnerabilidad en calles con iluminación deficiente.",
-    conflictos: "Disputas territoriales menores, rezago histórico en infraestructura vial y escasez de agua potable periférica.",
-    gobernabilidad: "Fricciones políticas históricas entre organizaciones sociales locales y el ayuntamiento en turno."
-  },
-  "Chalco": {
-    itm: 68.3, nivel: "Alta",
-    violencia: "Inseguridad en rutas de transporte de conexión metropolitana y extorsión hormiga a pequeños comercios.",
-    conflictos: "Tensiones severas generadas por inundaciones recurrentes y falta de infraestructura de drenaje profundo.",
-    gobernabilidad: "Crisis institucionales locales derivadas de emergencias sanitarias e inundaciones no resueltas de fondo."
-  },
-  "Tlalnepantla de Baz": {
-    itm: 65.4, nivel: "Alta",
-    violencia: "Robo a transporte de carga pesada en vialidades principales y asaltos en paraderos de autobús.",
-    conflictos: "Fricciones en el sector industrial por regulaciones ambientales, transporte y derechos de suelo comercial.",
-    gobernabilidad: "Exigencia de transparencia administrativa de una ciudadanía con ingresos y educación media-alta."
-  },
-  "Metepec": {
-    itm: 48.2, nivel: "Media",
-    violencia: "Baja incidencia delictiva general, focos aislados de robo a casa habitación en fraccionamientos.",
-    conflictos: "Tensiones vecinales por permisos comerciales de vida nocturna y crecimiento de desarrollos comerciales.",
-    gobernabilidad: "Estabilidad institucional relativa con alta fiscalización por parte de organismos civiles autónomos."
-  },
-  "Valle de Bravo": {
-    itm: 45.1, nivel: "Media",
-    violencia: "Casos aislados de cobro de piso y extorsión que afectan directamente la actividad del sector turístico nacional.",
-    conflictos: "Conflictos ambientales de alto impacto relacionados con el cuidado del agua de la presa y el suelo forestal.",
-    gobernabilidad: "Complejidad gubernamental por equilibrar el desarrollo turístico comercial y la seguridad comunitaria."
-  },
-  "Atlacomulco": {
-    itm: 35.6, nivel: "Baja",
-    violencia: "Niveles delictivos bajos; robos de oportunidad sin presencia de estructuras delictivas de alto impacto.",
-    conflictos: "Conflictos agrarios locales menores y desacuerdos ejidales de baja intensidad sobre el uso del suelo.",
-    gobernabilidad: "Gobernabilidad sólida y ordenada; dinámicas institucionales estables y tradicionales."
-  }
-};
-
-const emocionesEdomex = [
-  {
-    icon: "👁️", titulo: "Miedo Estructural", quote: "Algo puede pasarme y nadie podrá protegerme.",
-    detalles: ["No se limita al delito; es miedo a desaparecer o sufrir asaltos en transporte.", "La violencia contra mujeres e impunidad normalizaron la hipervigilancia cotidiana.", "Impacto Político: La ciudadanía premia el control estricto sobre la empatía."]
-  },
-  {
-    icon: "😡", titulo: "Ira Acumulada", quote: "Nos exigen mucho y nos regresan poco.",
-    detalles: ["El mexiquense siente que trabaja y se traslada demasiado para recibir servicios deplorables.", "Sensación de injusticia extrema por baches, corrupción y abasto irregular.", "Impacto Político: Rompe lealtades; funciona como voto de castigo directo."]
-  },
-  {
-    icon: "🫥", titulo: "Resignación y Desamparo", quote: "Las cosas son así y no van a cambiar.",
-    detalles: ["Apatía colectiva que funciona como mecanismo de defensa ante promesas incumplidas.", "Se acepta la delincuencia y la escasez de agua como condiciones del entorno.", "Impacto Político: Provoca abstencionismo crónico masivo."]
-  },
-  {
-    icon: "⚖️", titulo: "Ciudadanía vs Legitimidad", quote: "¿Podemos confiar realmente en el gobierno?",
-    detalles: ["Las instituciones están presentes físicamente, pero carecen de legitimidad social.", "La distancia emocional entre gobernantes y gobernados crece sólidamente.", "Impacto Político: Los canales formales pierden efectividad social."]
-  }
-];
-
-// =========================================================================
-// 6. FUNCIÓN CLAVE: obtener región a partir del d_codigo del GeoJSON
-// =========================================================================
-function getRegionPorDCodigo(dCodigo) {
-    // Los primeros 3 dígitos del d_codigo - 499 = número de municipio
-    const prefix = Math.floor(dCodigo / 100); // e.g. 53300 → 533 or 5330 → 533?
-    // d_codigo values are 5-digit: e.g. 51216 → first 3 = 512 → muni = 512-499 = 13
-    const muniNum = prefix - 499;
-    return regionPorCodigoMunicipio[muniNum] || null;
+function obtenerNombreMunicipio(feature) {
+    if (!feature || !feature.properties) return "";
+    return feature.properties.NAME_2 || feature.properties.Nombre || feature.properties.NOMGEO || "";
 }
 
-function getColorPorDCodigo(dCodigo) {
-    const region = getRegionPorDCodigo(dCodigo);
-    return region ? coloresRegiones[region] : "#1a1a1a";
+function getRegionPorFeature(feature) {
+    const nombreRaw = obtenerNombreMunicipio(feature);
+    const nombreLimpio = normalizarTexto(nombreRaw);
+
+    if (!nombreLimpio) return "Valle de Toluca";
+
+    // Paso 1: Intentar buscar coincidencia exacta primero (Garantiza Capulhuac y Zinacantepec)
+    if (mapaPalabrasClave[nombreLimpio]) {
+        return mapaPalabrasClave[nombreLimpio];
+    }
+
+    // Paso 2: Búsqueda parcial por contenedor si no hubo match exacto
+    for (const [clave, region] of Object.entries(mapaPalabrasClave)) {
+        if (nombreLimpio.includes(clave)) {
+            return region;
+        }
+    }
+    return "Valle de Toluca"; 
+}
+
+function getColorPorFeature(feature) {
+    const region = getRegionPorFeature(feature);
+    return coloresRegiones[region] || "#27ae60"; // Verde Toluca por defecto
 }
 
 // =========================================================================
-// 7. RENDERIZADO DEL MAPA CON COLORES REGIONALES CORRECTOS
+// 6. RENDERIZADO INTERACTIVO DE LA CAPA LEAFLET
 // =========================================================================
-let regionLayerGroup = {};
 let activeRegionFilter = null;
 
 if (typeof edomexGeoJSON !== 'undefined') {
     const geojsonLayer = L.geoJSON(edomexGeoJSON, {
         style: function(feature) {
-            const dCod = feature.properties.d_codigo;
             return {
-                fillColor: getColorPorDCodigo(dCod),
-                weight: 0.7,
+                fillColor: getColorPorFeature(feature),
+                weight: 0.8,
                 opacity: 1,
-                color: 'rgba(255,255,255,0.10)',
-                fillOpacity: 0.70
+                color: 'rgba(255,255,255,0.25)',
+                fillOpacity: 0.75
             };
         },
         onEachFeature: function(feature, layer) {
-            const dCod = feature.properties.d_codigo;
-            const region = getRegionPorDCodigo(dCod);
-            const color = getColorPorDCodigo(dCod);
-            const muniNum = Math.floor(dCod / 100) - 499;
-            
-            // Find municipio name from our lists
-            let muniNom = null;
-            if (region && municipiosPorRegion[region]) {
-                const found = municipiosPorRegion[region].find(m => m.cod === muniNum);
-                if (found) muniNom = found.nom;
-            }
+            const region = getRegionPorFeature(feature);
+            const color = coloresRegiones[region];
+            const muniNom = obtenerNombreMunicipio(feature);
 
-            if (region) {
-                layer.bindTooltip(
-                    `<strong>${muniNom || 'Municipio #'+muniNum}</strong><br><span style="color:${color}">${region}</span>`,
-                    { className: 'custom-tooltip', sticky: true }
-                );
-            }
+            layer.bindTooltip(
+                `<strong>${muniNom || 'Municipio'}</strong><br><span style="color:${color}; font-weight:bold;">${region}</span>`,
+                { className: 'custom-tooltip', sticky: true }
+            );
 
             layer.on({
                 mouseover: function(e) {
                     if (activeRegionFilter && region !== activeRegionFilter) return;
-                    e.target.setStyle({ fillOpacity: 0.95, weight: 1.5, color: 'rgba(255,255,255,0.5)' });
+                    e.target.setStyle({ fillOpacity: 0.95, weight: 1.5, color: '#fff' });
                 },
                 mouseout: function(e) {
-                    const baseOpacity = (activeRegionFilter && region !== activeRegionFilter) ? 0.15 : 0.70;
-                    e.target.setStyle({ fillOpacity: baseOpacity, weight: 0.7, color: 'rgba(255,255,255,0.10)' });
+                    const baseOpacity = (activeRegionFilter && region !== activeRegionFilter) ? 0.12 : 0.75;
+                    e.target.setStyle({ fillOpacity: baseOpacity, weight: 0.8, color: 'rgba(255,255,255,0.25)' });
                 },
                 click: function() {
                     if (region) filtrarPorRegion(region);
-                    if (muniNom && datasetEdomex[muniNom]) abrirAcordeonMunicipio(muniNom);
+                    if (muniNom) {
+                        const encontrado = Object.keys(datasetEdomex).find(k => 
+                            normalizarTexto(k).includes(normalizarTexto(muniNom)) || 
+                            normalizarTexto(muniNom).includes(normalizarTexto(k))
+                        );
+                        if (encontrado) abrirAcordeonMunicipio(encontrado);
+                    }
                 }
             });
         }
@@ -347,11 +233,10 @@ if (typeof edomexGeoJSON !== 'undefined') {
 }
 
 // =========================================================================
-// 8. FILTRADO POR REGIÓN AL HACER CLICK
+// 7. FILTRADO DINÁMICO CRUZADO
 // =========================================================================
 function filtrarPorRegion(regionNombre) {
     if (activeRegionFilter === regionNombre) {
-        // Deselect
         activeRegionFilter = null;
         resetRegionFilter();
         renderRegionSummary(null);
@@ -361,12 +246,11 @@ function filtrarPorRegion(regionNombre) {
 
     if (window._geojsonLayer) {
         window._geojsonLayer.eachLayer(function(layer) {
-            const dCod = layer.feature.properties.d_codigo;
-            const r = getRegionPorDCodigo(dCod);
+            const r = getRegionPorFeature(layer.feature);
             if (r === regionNombre) {
-                layer.setStyle({ fillOpacity: 0.85, weight: 1.2, color: 'rgba(255,255,255,0.35)' });
+                layer.setStyle({ fillOpacity: 0.85, weight: 1.3, color: '#fff' });
             } else {
-                layer.setStyle({ fillOpacity: 0.10, weight: 0.5, color: 'rgba(255,255,255,0.05)' });
+                layer.setStyle({ fillOpacity: 0.08, weight: 0.4, color: 'rgba(255,255,255,0.02)' });
             }
         });
     }
@@ -378,60 +262,44 @@ function filtrarPorRegion(regionNombre) {
 function resetRegionFilter() {
     if (window._geojsonLayer) {
         window._geojsonLayer.eachLayer(function(layer) {
-            const dCod = layer.feature.properties.d_codigo;
-            const color = getColorPorDCodigo(dCod);
-            layer.setStyle({ fillOpacity: 0.70, weight: 0.7, color: 'rgba(255,255,255,0.10)', fillColor: color });
+            const color = getColorPorFeature(layer.feature);
+            layer.setStyle({ fillOpacity: 0.75, weight: 0.8, color: 'rgba(255,255,255,0.25)', fillColor: color });
         });
     }
     renderAcordeonCompleto();
 }
 
 // =========================================================================
-// 9. RESUMEN DE REGIÓN (cajitas en el sidebar)
+// 8. CONTENEDORES INFORMATIVOS INTERFACES
 // =========================================================================
 function renderRegionSummary(regionActiva) {
-    const container = document.getElementById('region-summary');
+    const container = document.getElementById('macroregion-summary-container');
     if (!container) return;
 
-    // Calcular ITM promedio de municipios con datos por región
-    const resumen = {};
-    Object.entries(coloresRegiones).forEach(([reg, color]) => {
-        const munis = municipiosPorRegion[reg] || [];
-        const conDatos = munis.filter(m => datasetEdomex[m.nom]);
-        const promItm = conDatos.length > 0
-            ? (conDatos.reduce((s, m) => s + datasetEdomex[m.nom].itm, 0) / conDatos.length).toFixed(1)
-            : '—';
-        resumen[reg] = { color, total: munis.length, promItm, conDatos: conDatos.length };
-    });
-
-    container.innerHTML = Object.entries(resumen).map(([reg, info]) => {
+    container.innerHTML = Object.entries(coloresRegiones).map(([reg, color]) => {
         const isActive = reg === regionActiva;
+        const totalMunis = municipiosPorRegion[reg] ? municipiosPorRegion[reg].length : 0;
         return `
         <div class="region-pill ${isActive ? 'active' : ''}" 
-             style="border-color:${info.color}; ${isActive ? 'background:'+info.color+'22;':''}"
+             style="border-color:${color}; ${isActive ? 'background:'+color+'22;':''}"
              onclick="filtrarPorRegion('${reg.replace(/'/g,"\\'")}')">
-          <span class="region-pill-dot" style="background:${info.color}"></span>
+          <span class="region-pill-dot" style="background:${color}"></span>
           <div class="region-pill-info">
-            <span class="region-pill-name">${reg.replace('Región ','')}</span>
-            <span class="region-pill-meta">${info.total} municipios${info.conDatos > 0 ? ' · ITM prom: <strong>'+info.promItm+'</strong>' : ''}</span>
+            <span class="region-pill-name">${reg}</span>
+            <span class="region-pill-meta">${totalMunis} Municipios</span>
           </div>
         </div>`;
     }).join('');
 }
 
-// =========================================================================
-// 10. ACORDEÓN: completo o filtrado por región
-// =========================================================================
 function renderAcordeonCompleto() {
     const acordeon = document.getElementById('acordeon-municipios');
     if (!acordeon) return;
     acordeon.innerHTML = '';
-    const ordenados = Object.entries(datasetEdomex).sort((a, b) => b[1].itm - a[1].itm);
-    ordenados.forEach(([name, data]) => {
+    Object.entries(datasetEdomex).sort((a, b) => b[1].itm - a[1].itm).forEach(([name, data]) => {
         const region = Object.entries(municipiosPorRegion).find(([r, munis]) => munis.some(m => m.nom === name));
         const regionNombre = region ? region[0] : "Región General";
-        const colorRegional = coloresRegiones[regionNombre] || "#555";
-        acordeon.appendChild(crearAcordeonItem(name, data, regionNombre, colorRegional));
+        acordeon.appendChild(crearAcordeonItem(name, data, regionNombre, coloresRegiones[regionNombre] || "#555"));
     });
 }
 
@@ -442,21 +310,16 @@ function renderAcordeonPorRegion(regionNombre) {
     const color = coloresRegiones[regionNombre];
     const munis = municipiosPorRegion[regionNombre] || [];
 
-    // Primero los que tienen datos (ordenados por ITM), luego el resto
-    const conDatos = munis
-        .filter(m => datasetEdomex[m.nom])
-        .sort((a, b) => datasetEdomex[b.nom].itm - datasetEdomex[a.nom].itm);
+    const conDatos = munis.filter(m => datasetEdomex[m.nom]).sort((a, b) => datasetEdomex[b.nom].itm - datasetEdomex[a.nom].itm);
     const sinDatos = munis.filter(m => !datasetEdomex[m.nom]);
 
-    conDatos.forEach(m => {
-        acordeon.appendChild(crearAcordeonItem(m.nom, datasetEdomex[m.nom], regionNombre, color));
-    });
+    conDatos.forEach(m => acordeon.appendChild(crearAcordeonItem(m.nom, datasetEdomex[m.nom], regionNombre, color)));
 
     if (sinDatos.length > 0) {
-        const separador = document.createElement('div');
-        separador.style.cssText = 'padding:0.4rem 0.5rem; font-size:0.75rem; color:var(--text2); text-transform:uppercase; letter-spacing:0.5px; margin-top:0.5rem;';
-        separador.textContent = `Otros municipios de la región (${sinDatos.length})`;
-        acordeon.appendChild(separador);
+        const sep = document.createElement('div');
+        sep.style.cssText = 'padding:0.4rem 0.5rem; font-size:0.75rem; color:var(--text2); text-transform:uppercase; margin-top:0.5rem;';
+        sep.textContent = `Otros municipios de la región (${sinDatos.length})`;
+        acordeon.appendChild(sep);
 
         sinDatos.forEach(m => {
             const item = document.createElement('div');
@@ -467,7 +330,7 @@ function renderAcordeonPorRegion(regionNombre) {
                         <div class="acordeon-title-main">${m.nom}</div>
                         <div class="acordeon-title-sub" style="color:${color};">${regionNombre}</div>
                     </div>
-                    <span class="acordeon-badge" style="background:rgba(255,255,255,0.08); color:var(--text2); font-size:0.7rem;">Sin datos</span>
+                    <span class="acordeon-badge" style="background:rgba(255,255,255,0.08); color:var(--text2); font-size:0.7rem;">Sin incidentes</span>
                 </div>`;
             acordeon.appendChild(item);
         });
@@ -482,29 +345,25 @@ function crearAcordeonItem(name, data, regionNombre, color) {
         <button class="acordeon-header" onclick="toggleAcordeon(this)">
             <div>
                 <div class="acordeon-title-main">${name}</div>
-                <div class="acordeon-title-sub" style="color:${color}; font-weight:bold;">${regionNombre}</div>
+                <div class="acordeon-title-sub" style="color:${color}; font-weight:500;">${regionNombre}</div>
             </div>
             <span class="acordeon-badge" style="background:${color}; color:#fff;">${data.itm}</span>
         </button>
         <div class="acordeon-body">
             <div class="acordeon-content">
-                <p style="margin-bottom:0.6rem;"><strong>⚠️ Inseguridad:</strong> ${data.violencia}</p>
-                <p style="margin-bottom:0.6rem;"><strong>💧 Recursos / Agua:</strong> ${data.conflictos}</p>
-                <p style="margin-bottom:0rem;"><strong>🏛️ Gobernabilidad:</strong> ${data.gobernabilidad}</p>
+                <p style="margin-bottom:0.5rem;"><strong>⚠️ Seguridad:</strong> ${data.violencia}</p>
+                <p style="margin-bottom:0.5rem;"><strong>💧 Social:</strong> ${data.conflictos}</p>
+                <p style="margin-bottom:0rem;"><strong>🏛️ Institucional:</strong> ${data.gobernabilidad}</p>
             </div>
         </div>`;
     return item;
 }
 
-// =========================================================================
-// 11. TABLA DE INDICADORES
-// =========================================================================
 function renderizarTabla() {
     const tablaItm = document.getElementById('table-body-itm');
     if (!tablaItm) return;
     tablaItm.innerHTML = '';
-    const ordenados = Object.entries(datasetEdomex).sort((a, b) => b[1].itm - a[1].itm);
-    ordenados.forEach(([name, data]) => {
+    Object.entries(datasetEdomex).sort((a, b) => b[1].itm - a[1].itm).forEach(([name, data]) => {
         const region = Object.entries(municipiosPorRegion).find(([r, munis]) => munis.some(m => m.nom === name));
         const regionNombre = region ? region[0] : "—";
         const color = coloresRegiones[regionNombre] || "#555";
@@ -521,9 +380,6 @@ function renderizarTabla() {
     });
 }
 
-// =========================================================================
-// 12. VECTORES EMOCIONALES
-// =========================================================================
 function renderizarEmociones() {
     const container = document.getElementById('container-emociones');
     if (!container) return;
@@ -543,9 +399,6 @@ function renderizarEmociones() {
     });
 }
 
-// =========================================================================
-// 13. CONTROLES INTERACTIVOS
-// =========================================================================
 function toggleAcordeon(headerElement) {
     const item = headerElement.parentElement;
     const body = item.querySelector('.acordeon-body');
@@ -561,15 +414,7 @@ function toggleAcordeon(headerElement) {
 }
 
 function abrirAcordeonMunicipio(nombre) {
-    // Switch to focos tab first
-    const focosPane = document.getElementById('sidebar-focos');
-    const focosBtn = document.querySelector('[onclick*="focos"]');
-    if (focosPane && !focosPane.classList.contains('active')) {
-        document.querySelectorAll('.sidebar-tab-pane').forEach(p => p.classList.remove('active'));
-        document.querySelectorAll('.sidebar-tab-btn').forEach(b => b.classList.remove('active'));
-        focosPane.classList.add('active');
-        if (focosBtn) focosBtn.classList.add('active');
-    }
+    switchSidebarTab('focos', document.querySelector('[onclick*="switchSidebarTab(\'focos\'"]'));
     setTimeout(() => {
         const item = document.querySelector(`.acordeon-item[data-municipio="${nombre}"]`);
         if (item) {
@@ -589,9 +434,7 @@ function filtrarTablas() {
     });
 }
 
-// =========================================================================
-// 14. LEYENDA + LOGOTIPO FLOTANTES EN EL MAPA
-// =========================================================================
+// Leyenda flotante sobre el mapa
 const leyendaRegiones = L.control({ position: 'bottomright' });
 leyendaRegiones.onAdd = function() {
     const div = L.DomUtil.create('div', 'info legend');
@@ -603,14 +446,11 @@ leyendaRegiones.onAdd = function() {
                 <span>${nombreRegion}</span>
             </div>`;
     });
-    div.innerHTML += `<div style="margin-top:6px;font-size:0.7rem;color:#666;">Clic para filtrar</div>`;
     return div;
 };
 leyendaRegiones.addTo(mapEdomex);
 
-// =========================================================================
-// 15. INICIALIZACIÓN COMPLETA
-// =========================================================================
+// Disparo Inicial de la UI
 window.addEventListener('DOMContentLoaded', function() {
     renderRegionSummary(null);
     renderAcordeonCompleto();
